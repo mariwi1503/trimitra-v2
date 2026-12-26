@@ -1,0 +1,37 @@
+---
+import { pelanggan } from '../data/konten';
+const gambar = import.meta.glob<{ default: ImageMetadata }>('../assets/pelanggan/*.webp', { eager: true });
+const g = (f: string) => gambar[`../assets/pelanggan/${f}.webp`].default;
+const kelompok = [
+  { judul: 'Instansi pemerintah dan pendidikan', isi: pelanggan.pemerintah },
+  { judul: 'Perusahaan swasta', isi: pelanggan.swasta },
+];
+---
+<section class="bagian" id="pelanggan">
+  <div class="lebar">
+    <h2>Dipercaya kementerian, dinas, sekolah, dan perusahaan</h2>
+    <div class="dua">
+      {kelompok.map((k) => (
+        <div>
+          <h3>{k.judul}</h3>
+          <ul>{k.isi.map((p) => <li><img src={g(p.file).src} width={g(p.file).width} height={g(p.file).height} alt={p.nama} loading="lazy" style={`--t:${p.tinggi}px`} /></li>)}</ul>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .bagian { padding-top: clamp(38px, 5vw, 72px); }
+  h2 { max-width: 21ch; margin-bottom: clamp(24px, 4vw, 52px); }
+  .dua { display: grid; gap: 34px clamp(32px, 6vw, 90px); }
+  h3 { padding-bottom: 12px; border-bottom: 3px solid var(--biru); }
+  .dua > :last-child h3 { border-color: var(--hijau); }
+  ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; justify-items: center; gap: 22px 18px; padding-top: 22px; }
+  img { width: auto; max-height: 56px; }
+  @media (min-width: 900px) {
+    .dua { grid-template-columns: 1fr 1fr; }
+    ul { display: flex; flex-wrap: wrap; gap: 28px 36px; padding-top: 30px; }
+    img { height: var(--t); max-height: none; }
+  }
+</style>

@@ -1,0 +1,105 @@
+---
+import { Image } from 'astro:assets';
+import Logo from './Logo.astro';
+import gambar from '../assets/umum/hero-3d.webp';
+import { menu, tautanWa } from '../data/perusahaan';
+---
+<div class="hero" id="atas" data-hero>
+  <header>
+    <a class="logo" href="/#atas" aria-label="Beranda TMT"><Logo /></a>
+    <nav class="menu-lebar" aria-label="Navigasi utama">
+      {menu.map((m) => <a href={m.href}>{m.label}</a>)}
+      <a class="tombol" href="/#kontak">Minta penawaran</a>
+    </nav>
+    <details class="menu-hp">
+      <summary>Menu<svg aria-hidden="true" width="22" height="16" viewBox="0 0 22 16"><path d="M0 2h22M0 8h22M0 14h22" stroke="currentColor" stroke-width="2.5"></path></svg></summary>
+      <nav aria-label="Navigasi HP">{[...menu, { label: 'Kontak', href: '/#kontak' }].map((m) => <a href={m.href}>{m.label}</a>)}</nav>
+    </details>
+  </header>
+
+  <div class="isi">
+    <div class="teks">
+      <h1>Satu mitra untuk seluruh infrastruktur IT Anda</h1>
+      <p>Server, jaringan, keamanan data, sewa laptop, dan aplikasi. TMT menyiapkan, memasang, dan merawatnya untuk instansi pemerintah dan perusahaan.</p>
+      <div class="aksi">
+        <a class="tombol" href={tautanWa()} target="_blank" rel="noopener">Konsultasi via WhatsApp</a>
+        <a class="tautan" href="#layanan">Lihat semua layanan</a>
+      </div>
+    </div>
+    <div class="panggung">
+      <div class="bingkai">
+        <Image src={gambar} widths={[800, 1400, 2400]} sizes="(min-width: 900px) 88vw, 180vw" quality={82} loading="eager" alt="Logo TMT tiga dimensi berbentuk rak server dengan kabel data yang menyala" fetchpriority="high" />
+        <canvas aria-hidden="true"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Teks dan gambar tampil lebih dulu. Mesin 3D baru dimuat setelah halaman selesai.
+  const hero = document.querySelector<HTMLElement>('[data-hero]')!;
+  const kanvas = hero.querySelector('canvas')!;
+  const hemat = (navigator as any).connection?.saveData;
+
+  async function hidupkan() {
+    try {
+      const { mulaiHero } = await import('../scripts/hero3d.js');
+      mulaiHero(kanvas, hero, () => hero.classList.add('hidup'));
+    } catch { /* gambar diam tetap tampil */ }
+  }
+  const nanti = () => ('requestIdleCallback' in window ? requestIdleCallback(hidupkan, { timeout: 2000 }) : setTimeout(hidupkan, 300));
+  if (!hemat) document.readyState === 'complete' ? nanti() : addEventListener('load', nanti, { once: true });
+
+  const menuHp = hero.querySelector<HTMLDetailsElement>('.menu-hp')!;
+  document.addEventListener('click', (e) => {
+    const t = e.target as Element;
+    if (menuHp.open && (!menuHp.contains(t) || t.closest('nav a'))) menuHp.open = false;
+  });
+</script>
+
+<style>
+  .hero { position: relative; overflow: hidden; color: #fff; background: radial-gradient(95% 48% at 50% 74%, #1273c4 0%, #00559f 55%, #003c74 100%); }
+  .hero::before { content: ''; position: absolute; left: 0; top: 0; width: clamp(236px, 46vw, 640px); height: clamp(128px, 17.5vw, 243px); background: linear-gradient(to bottom right, #fff 43%, var(--hijau) 43.1%); clip-path: polygon(0 0, 100% 0, 0 100%); }
+  .hero::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: clamp(30px, 7vw, 100px); background: #fff; clip-path: polygon(0 100%, 100% 0, 100% 100%); pointer-events: none; }
+  header { position: relative; z-index: 3; display: flex; justify-content: space-between; align-items: flex-start; padding: 16px var(--tepi) 0; min-height: clamp(118px, 14vw, 196px); }
+  .logo { width: clamp(72px, 9.4vw, 136px); padding-top: clamp(0px, 1vw, 14px); }
+  .menu-lebar { display: none; gap: clamp(18px, 2.2vw, 32px); align-items: center; font-weight: 500; }
+  .menu-lebar a:not(.tombol) { min-height: 48px; display: inline-flex; align-items: center; text-decoration: none; }
+  .menu-lebar a:not(.tombol):hover { text-decoration: underline; text-underline-offset: 6px; }
+  .menu-lebar .tombol { min-height: 48px; }
+  .menu-hp { position: relative; }
+  .menu-hp summary { display: flex; align-items: center; gap: 10px; min-height: 48px; margin-top: -4px; font-size: 17px; font-weight: 600; }
+  .menu-hp nav { position: absolute; right: 0; top: 48px; width: 220px; padding: 6px 20px; background: #fff; box-shadow: 0 16px 36px rgb(0 26 54 / 0.4); }
+  .menu-hp nav a { display: flex; align-items: center; min-height: 50px; color: var(--tinta); font-weight: 600; text-decoration: none; }
+  .menu-hp nav a + a { border-top: 1px solid var(--garis); }
+
+  .isi { position: relative; padding: 8px var(--tepi) 0; }
+  .teks { position: relative; z-index: 2; max-width: 620px; }
+  h1 { font-size: clamp(36px, 4.7vw, 64px); font-weight: 700; line-height: 1.07; letter-spacing: -0.03em; }
+  .teks p { margin: 16px 0 22px; font-size: clamp(17px, 1.4vw, 19.5px); line-height: 1.5; color: #e2eefb; max-width: 50ch; }
+  .aksi { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 28px; }
+  @media (max-width: 639px) { .aksi .tautan { display: none; } }
+  .bingkai { position: relative; width: calc(168% + 2 * var(--tepi)); margin: -44px 0 -34px calc(-34% - var(--tepi)); }
+  .bingkai img { width: 100%; max-width: none; }
+  canvas {
+    position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: grab; touch-action: pan-y;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent), linear-gradient(0deg, transparent, #000 10%); -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent), linear-gradient(0deg, transparent, #000 10%); mask-composite: intersect;
+  }
+  .hidup canvas { opacity: 1; }
+  .hidup .bingkai img { opacity: 0; }
+
+  @media (min-width: 640px) and (max-width: 899px) { .bingkai { width: 124%; margin: -70px 0 -30px -12%; } }
+  @media (min-width: 900px) {
+    .menu-hp { display: none; }
+    .menu-lebar { display: flex; }
+    .hero { background: radial-gradient(60% 70% at 71% 48%, #1273c4 0%, #00559f 45%, #003c74 100%); }
+    .isi { display: flex; align-items: center; justify-content: center; padding: 0 var(--tepi) clamp(40px, 6vw, 90px); }
+    .teks { flex: 1 1 340px; padding: 20px 0 30px; }
+    .teks p { margin: 24px 0; }
+    /* Tinggi gambar mengikuti lebarnya, jadi lebar dibatasi oleh tinggi layar agar hero tidak tenggelam di monitor lebar.
+       286px = kepala (196) + jarak bawah (90). 1.3 = lebar panggung dibagi tinggi yang dipakainya. */
+    .panggung { flex: 1.25 1 350px; max-width: max(560px, calc((100svh - 286px) * 1.3)); }
+    .bingkai { width: 158%; margin: -12% 0 -10% -29%; }
+  }
+</style>

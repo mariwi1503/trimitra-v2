@@ -1,0 +1,45 @@
+---
+import { merek } from '../data/konten';
+import { tautanWa } from '../data/perusahaan';
+import inaproc from '../assets/umum/inaproc.webp';
+import lpse from '../assets/umum/lpse.webp';
+const gambar = import.meta.glob<{ default: ImageMetadata }>('../assets/merek/*.webp', { eager: true });
+const g = (f: string) => gambar[`../assets/merek/${f}.webp`].default;
+---
+<section class="bagian" id="pengadaan">
+  <div class="lebar">
+    <div class="kepala dua">
+      <h2>Merek yang sudah dikenal tim IT Anda</h2>
+      <p>Kami bekerja dengan {merek.length} merek perangkat dan software, sehingga rekomendasi mengikuti kebutuhan dan anggaran, bukan satu merek saja.</p>
+    </div>
+    <ul>{merek.map((m) => <li><img src={g(m.file).src} width={g(m.file).width} height={g(m.file).height} alt={m.nama} loading="lazy" /></li>)}</ul>
+    <div class="kotak">
+      <div class="hijau">
+        <h2>Pengadaan pemerintah lewat INAPROC dan LPSE</h2>
+        <p>Instansi dapat berbelanja melalui Katalog Elektronik INAPROC dan LPSE. Kirimkan spesifikasi atau kode paket Anda, dan tim sales kami bantu menyiapkannya.</p>
+        <a class="tombol" href={tautanWa('pengadaan INAPROC / LPSE')} target="_blank" rel="noopener" data-isi-form="" data-detail="Pengadaan lewat INAPROC / LPSE">Bahas pengadaan</a>
+      </div>
+      <div class="lencana">
+        <img src={inaproc.src} width={inaproc.width} height={inaproc.height} alt="INAPROC Katalog Elektronik" loading="lazy" />
+        <img src={lpse.src} width={lpse.width} height={lpse.height} alt="LPSE" loading="lazy" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; justify-items: center; gap: 24px 18px; }
+  ul img { width: auto; max-height: 42px; }
+  .kotak { margin-top: clamp(44px, 6vw, 80px); border: 1px solid var(--garis); }
+  .hijau { display: grid; justify-items: start; gap: 18px; padding: clamp(28px, 5vw, 64px); background: var(--hijau); color: #fff; }
+  .hijau h2 { font-size: clamp(27px, 3.2vw, 40px); }
+  .lencana { display: grid; grid-template-columns: 1fr 1fr; align-items: center; justify-items: center; gap: 20px; padding: 24px 20px; }
+  .lencana img { width: min(100%, 230px); }
+  .lencana img:last-child { width: min(82%, 200px); }
+  @media (min-width: 900px) {
+    ul { grid-template-columns: repeat(5, minmax(0, 1fr)); justify-items: start; gap: 40px 26px; }
+    ul img { max-height: 50px; max-width: min(88%, 180px); }
+    .kotak { display: grid; grid-template-columns: 1.4fr 1fr; }
+    .lencana { grid-template-columns: 1fr; align-content: center; gap: 34px; }
+  }
+</style>

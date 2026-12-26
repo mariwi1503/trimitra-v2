@@ -1,0 +1,146 @@
+---
+// Robot tanya jawab. Isi percakapan ada di src/data/robot.ts.
+// Gambar robot.webp berisi 8 pose berjajar: 0 diam, 1 kedip, 2 diam-b, 3-4 melambai, 5-6 bicara, 7 berpikir.
+import pose from '../assets/umum/robot.webp';
+import { tautanWa } from '../data/perusahaan';
+---
+<div class="robot" data-robot>
+  <button class="pemicu" type="button" aria-label="Buka tanya jawab dengan robot TMT" aria-expanded="false" aria-controls="panel-robot">
+    <span class="ajakan"><span class="panjang">Ada yang bisa dibantu?</span><span class="ringkas">Tanya saya</span><svg aria-hidden="true" width="14" height="18" viewBox="0 0 14 18"><path d="M0 0 13 9 0 18" fill="#fff" stroke="#004d90" stroke-width="2"></path></svg></span>
+    <span class="tubuh"><img src={pose.src} width={pose.width} height={pose.height} alt="" loading="lazy" draggable="false" /></span>
+  </button>
+  <div class="panel-robot" id="panel-robot" role="dialog" aria-labelledby="judul-robot" hidden>
+    <div class="atas">
+      <span class="tubuh"><img src={pose.src} width={pose.width} height={pose.height} alt="" loading="lazy" draggable="false" /></span>
+      <div><h2 id="judul-robot" tabindex="-1">Robot TMT</h2><p>Jawaban otomatis</p></div>
+      <button class="tutup" type="button" aria-label="Tutup"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><path d="M2 2l14 14M16 2 2 16" stroke="currentColor" stroke-width="2.5"></path></svg></button>
+    </div>
+    <div class="percakapan" role="log" aria-live="polite" aria-label="Percakapan"></div>
+    <div class="bawah"><a class="tombol" href={tautanWa()} target="_blank" rel="noopener"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><path d="M2 2h14v10H8l-4 4v-4H2z" fill="none" stroke="currentColor" stroke-width="2"></path></svg>Lanjut ke WhatsApp</a></div>
+  </div>
+</div>
+
+<script>
+  import { topik, salam } from '../data/robot';
+  import { tautanWa } from '../data/perusahaan';
+
+  const akar = document.querySelector<HTMLElement>('[data-robot]')!;
+  const ambil = <T extends HTMLElement>(s: string) => akar.querySelector<T>(s)!;
+  const pemicu = ambil<HTMLButtonElement>('.pemicu'), panel = ambil('.panel-robot'), log = ambil('.percakapan'), wa = ambil<HTMLAnchorElement>('.bawah a');
+  const badan = [...akar.querySelectorAll<HTMLElement>('.tubuh img')];
+
+  // --- Gerak ---
+  const POSE = { diam: [0, 0, 0, 2, 2, 2], sapa: [3, 3, 4, 4], bicara: [5, 6, 0, 6], pikir: [7] };
+  const tenang = matchMedia('(prefers-reduced-motion: reduce)');
+  let gerak: keyof typeof POSE = 'sapa', detak = 0, sampai = 14, kini = -1;
+  const tampilkan = (f: number) => { if (f !== kini) { kini = f; badan.forEach((b) => (b.style.transform = `translateX(-${f * 12.5}%)`)); } };
+  const mainkan = (g: keyof typeof POSE, lama: number) => { gerak = g; detak = 0; sampai = lama; };
+  setInterval(() => {
+    if (document.hidden) return;
+    if (tenang.matches) return tampilkan(0);
+    detak++;
+    if (gerak !== 'diam' && detak > sampai) mainkan('diam', 0);
+    if (gerak === 'diam' && panel.hidden && detak % 70 === 69) mainkan('sapa', 12);
+    tampilkan(gerak === 'diam' && detak % 21 === 20 ? 1 : POSE[gerak][detak % POSE[gerak].length]);
+  }, 170);
+
+  // --- Label ajakan hilang sendiri supaya tidak menutupi halaman ---
+  const label = (tampak: boolean) => akar.classList.toggle('tanpa-label', !tampak);
+  let sembunyi = window.setTimeout(() => label(false), 8000);
+  const dekat = () => { clearTimeout(sembunyi); label(true); if (gerak === 'diam') mainkan('sapa', 10); };
+  pemicu.addEventListener('pointerenter', dekat);
+  pemicu.addEventListener('focus', dekat);
+  pemicu.addEventListener('pointerleave', () => label(false));
+  pemicu.addEventListener('blur', () => label(false));
+
+  // --- Percakapan ---
+  const el = (tag: string, kelas = '', teks = '') => { const e = document.createElement(tag); if (kelas) e.className = kelas; if (teks) e.textContent = teks; return e; };
+  function balon(dari: 'bot' | 'saya', teks: string, isi?: string[]) {
+    const b = el('div', `balon ${dari}`);
+    b.append(el('div', '', teks));
+    if (isi) { const u = el('ul'); isi.forEach((x) => u.append(el('li', '', x))); b.append(u); }
+    log.append(b);
+    return b;
+  }
+  function pilihan(id: string) {
+    const d = el('div', 'pilihan');
+    topik[id].lanjut.forEach((k) => {
+      const b = el('button', '', k === 'layanan' && id !== 'menu' ? 'Lihat layanan lain' : topik[k].tanya) as HTMLButtonElement;
+      b.type = 'button';
+      b.addEventListener('click', () => jawab(k, d));
+      d.append(b);
+    });
+    log.append(d);
+    return d;
+  }
+  function jawab(id: string, lama: HTMLElement) {
+    const t = topik[id];
+    lama.remove();
+    const tanya = balon('saya', t.tanya);
+    const tunggu = balon('bot', 'Sebentar…');
+    log.scrollTop = tanya.offsetTop - 12;
+    mainkan('pikir', 99);
+    setTimeout(() => {
+      tunggu.remove();
+      balon('bot', t.jawab, t.isi);
+      const p = pilihan(id);
+      if (t.topik !== undefined) wa.href = tautanWa(t.topik || undefined);
+      log.scrollTop = tanya.offsetTop - 12;
+      p.querySelector('button')?.focus({ preventScroll: true });
+      mainkan('bicara', 12);
+    }, 700);
+  }
+
+  const buka = (ya: boolean) => {
+    if (ya && !log.childElementCount) { balon('bot', salam); pilihan('menu'); }
+    panel.hidden = !ya;
+    pemicu.hidden = ya;
+    pemicu.setAttribute('aria-expanded', String(ya));
+    if (ya) { mainkan('sapa', 12); ambil('#judul-robot').focus({ preventScroll: true }); } else { pemicu.focus({ preventScroll: true }); label(false); }
+  };
+  pemicu.addEventListener('click', () => buka(true));
+  ambil('.tutup').addEventListener('click', () => buka(false));
+  panel.addEventListener('keydown', (e) => { if (e.key === 'Escape') buka(false); });
+</script>
+
+<style is:global>
+  /* Balon dan pilihan dibuat lewat skrip, jadi gayanya tidak memakai lingkup komponen. */
+  .robot { position: fixed; right: 10px; bottom: calc(var(--bar-hp) + 8px); z-index: 20; font-size: 16px; line-height: 1.5; pointer-events: none; }
+  .robot > * { pointer-events: auto; }
+  .robot [hidden] { display: none !important; }
+  .robot .tubuh { display: block; overflow: hidden; }
+  .robot .tubuh img { width: 800%; max-width: none; }
+  .robot .pemicu { display: flex; align-items: flex-start; margin-left: auto; padding: 0; border: 0; background: none; cursor: pointer; }
+  .robot .pemicu .tubuh { width: 92px; filter: drop-shadow(0 6px 8px rgb(0 26 54 / 0.35)); }
+  .robot .ajakan { position: relative; margin: 14px 2px 0 0; padding: 9px 14px; background: #fff; border: 2px solid var(--biru); box-shadow: 0 8px 22px rgb(0 26 54 / 0.25); font-weight: 600; line-height: 1.3; transition: opacity 0.3s; }
+  .robot .ajakan svg { position: absolute; right: -13px; bottom: 6px; }
+  .robot .panjang { display: none; }
+  .robot.tanpa-label .ajakan { opacity: 0; }
+  .robot .panel-robot { width: min(392px, calc(100vw - 20px)); filter: drop-shadow(0 18px 34px rgb(0 26 54 / 0.35)); }
+  .robot .atas { position: relative; height: 128px; display: flex; align-items: flex-end; color: #fff; background: linear-gradient(174deg, transparent 22%, var(--hijau) 22.5%, var(--hijau) 32%, var(--biru-tua) 32.5%) 0 100% / 100% 88px no-repeat; }
+  .robot .atas .tubuh { width: 152px; height: 128px; flex: none; }
+  .robot .atas .tubuh img { width: 832%; }
+  .robot .atas > div { flex: 1; padding-bottom: 11px; }
+  .robot .atas h2 { font-size: 18px; font-weight: 600; line-height: 1.2; letter-spacing: 0; outline: none; box-shadow: none; }
+  .robot .atas p { font-size: 14px; color: #dcebfa; }
+  .robot .tutup { width: 48px; height: 48px; margin: 0 4px 6px 0; display: grid; place-items: center; border: 0; background: none; cursor: pointer; }
+  .robot .percakapan { position: relative; height: min(370px, calc(100dvh - 300px)); overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 10px; padding: 18px 16px; background: #fff; }
+  .robot .balon { align-self: flex-start; flex: none; max-width: 88%; padding: 11px 14px; background: #e6eef7; overflow-wrap: anywhere; }
+  .robot .balon.saya { align-self: flex-end; background: var(--biru); color: #fff; }
+  .robot .balon ul { margin-top: 6px; padding-left: 18px; list-style: square; font-weight: 500; }
+  .robot .pilihan { flex: none; display: grid; gap: 7px; padding-top: 6px; }
+  .robot .pilihan button { min-height: 46px; padding: 9px 14px; border: 1.5px solid var(--biru); background: #fff; color: var(--biru); font-weight: 600; line-height: 1.3; text-align: left; cursor: pointer; }
+  .robot .pilihan button:hover { background: var(--biru); color: #fff; }
+  .robot .bawah { padding: 10px 12px; background: #fff; border-top: 1px solid var(--garis); }
+  .robot .bawah .tombol { display: flex; gap: 10px; width: 100%; min-height: 50px; }
+  .robot .bawah .tombol:hover { background: var(--tinta); color: #fff; }
+  @media (min-width: 761px) {
+    .robot { right: 20px; bottom: 14px; }
+    .robot .pemicu .tubuh { width: 150px; }
+    .robot .ajakan { margin: 36px 0 0; }
+    .robot .panjang { display: inline; }
+    .robot .ringkas { display: none; }
+    .robot .percakapan { height: min(410px, calc(100dvh - 230px)); }
+  }
+  @media print { .robot { display: none; } }
+</style>

@@ -1,0 +1,28 @@
+---
+import { faq } from '../data/konten';
+---
+<section class="bagian" id="faq">
+  <div class="lebar kisi">
+    <h2>Pertanyaan yang sering diajukan</h2>
+    <div>
+      {faq.map((f, i) => (
+        <details open={i === 0}>
+          <summary><h3>{f.t}</h3><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><path class="v" d="M9 2v14" stroke="currentColor" stroke-width="2.5"></path><path d="M2 9h14" stroke="currentColor" stroke-width="2.5"></path></svg></summary>
+          <p>{f.j}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .kisi { display: grid; gap: 22px clamp(32px, 6vw, 90px); }
+  details { border-top: 1px solid var(--garis); }
+  details:last-child { border-bottom: 1px solid var(--garis); }
+  summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; padding: 12px 0; }
+  h3 { font-size: 18px; line-height: 1.32; }
+  svg { flex: none; color: var(--biru); }
+  [open] .v { display: none; }
+  p { padding-bottom: 22px; color: var(--teks); }
+  @media (min-width: 900px) { .kisi { grid-template-columns: 1fr 1.7fr; } }
+</style>

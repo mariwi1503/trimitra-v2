@@ -1,0 +1,102 @@
+---
+// Satu markup untuk dua tampilan: akordeon miring di HP/tablet, panel miring di layar >= 1000px.
+import { layanan } from '../data/layanan';
+import { tautanWa } from '../data/perusahaan';
+const gambar = import.meta.glob<{ default: ImageMetadata }>('../assets/layanan/*.webp', { eager: true });
+const g = (id: string) => gambar[`../assets/layanan/${id}.webp`].default;
+const tombol: Record<string, string> = { sewa: 'gelap', rawat: 'biru' };
+---
+<section class="layanan" id="layanan">
+  <div class="atas"><div class="lebar kepala dua">
+    <h2>Enam layanan, satu tim yang bertanggung jawab</h2>
+    <p>Perangkat, lisensi, koneksi, aplikasi, dan teknisinya datang dari satu pintu, jadi Anda tidak perlu mengoordinasikan banyak vendor.</p>
+  </div></div>
+  <div class="panel-panel">
+    {layanan.map((l, i) => (
+      <article class={`panel ${l.id}`} data-buka={i === 0 ? '' : undefined}>
+        <h3><button type="button" aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`isi-${l.id}`}>
+          <span class="penuh">{l.judul}</span><span class="pendek">{l.pendek}</span>
+          <img class="kecil" src={g(l.id).src} width={g(l.id).width} height={g(l.id).height} alt="" loading="lazy" />
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><path class="v" d="M9 2v14" stroke="currentColor" stroke-width="2.5"></path><path d="M2 9h14" stroke="currentColor" stroke-width="2.5"></path></svg>
+        </button></h3>
+        <div class="isi" id={`isi-${l.id}`}>
+          <p>{l.ringkas}</p>
+          <div class="baris">
+            <ul>{l.isi.map((x) => <li>{x}</li>)}</ul>
+            <img class="objek" src={g(l.id).src} width={g(l.id).width} height={g(l.id).height} alt={`Ilustrasi 3D ${l.pendek.toLowerCase()}`} loading="lazy" />
+          </div>
+          <a class:list={['tombol', tombol[l.id]]} href={tautanWa(l.judul.toLowerCase())} target="_blank" rel="noopener" data-isi-form={l.id}>Tanya layanan ini</a>
+        </div>
+      </article>
+    ))}
+  </div>
+</section>
+
+<script>
+  const panel = [...document.querySelectorAll<HTMLElement>('.panel')];
+  const lebar = matchMedia('(min-width: 1000px)');
+  const buka = (terpilih: HTMLElement | null) => panel.forEach((p) => {
+    p.toggleAttribute('data-buka', p === terpilih);
+    p.querySelector('button')!.setAttribute('aria-expanded', String(p === terpilih));
+  });
+  panel.forEach((p) => p.querySelector('button')!.addEventListener('click', () => {
+    if (p.hasAttribute('data-buka')) { if (!lebar.matches) buka(null); return; }
+    buka(p);
+    // Di HP, panel di atasnya baru saja menutup: jaga judul yang diketuk tetap terlihat.
+    if (!lebar.matches && p.getBoundingClientRect().top < 0) p.scrollIntoView({ block: 'start' });
+  }));
+  lebar.addEventListener('change', () => { if (lebar.matches && !panel.some((p) => p.hasAttribute('data-buka'))) buka(panel[0]); });
+</script>
+
+<style>
+  .layanan { background: var(--biru); color: #fff; clip-path: polygon(0 min(6vw, 90px), 100% 0, 100% 100%, 0 100%); padding-top: clamp(76px, 12vw, 180px); }
+  .atas { padding: 0 var(--tepi); }
+  .kepala { margin-bottom: clamp(22px, 4vw, 56px); }
+  .kepala p { color: #d5e6f7; }
+  .panel { position: relative; margin-top: -26px; padding-bottom: 26px; clip-path: polygon(0 26px, 100% 0, 100% 100%, 0 100%); background: var(--p); color: var(--t, #fff); --redup: #e2eefb; }
+  .panel:first-child { margin-top: 0; }
+  .panel:last-child { padding-bottom: 0; }
+  .infra { --p: #0c61ac; } .aman { --p: var(--hijau); --redup: #fff; } .sewa { --p: var(--kuning); --t: var(--tinta); --redup: #2b3a4e; }
+  .telko { --p: #1068b5; --redup: #fff; } .rawat { --p: #fff; --t: var(--tinta); --redup: #3d5068; } .app { --p: var(--biru-tua); }
+  h3 { font-size: 20px; }
+  button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 104px; padding: 22px var(--tepi) 4px; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+  button:focus-visible { outline-offset: -6px; box-shadow: none; outline-color: currentColor; }
+  .penuh { flex: 1; }
+  .pendek { display: none; }
+  .kecil { width: 74px; height: 62px; object-fit: contain; }
+  button svg { flex: none; }
+  .isi { display: none; }
+  [data-buka] .isi { display: grid; gap: 14px; padding: 4px var(--tepi) 26px; }
+  [data-buka] .kecil, [data-buka] .v { display: none; }
+  .isi p { color: var(--redup); }
+  .isi ul { padding-left: 19px; list-style: square; font-weight: 500; line-height: 1.85; }
+  .baris { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .objek { width: clamp(130px, 38vw, 280px); }
+  .isi .tombol { justify-self: start; }
+
+  @media (min-width: 1000px) {
+    .layanan { padding-bottom: clamp(48px, 5vw, 72px); }
+    .panel-panel { display: flex; }
+    .panel, .panel:last-child { flex: 1 1 0; height: 640px; margin: 0 0 0 -64px; padding: 0; clip-path: polygon(72px 0, 100% 0, calc(100% - 72px) 100%, 0 100%); transition: flex-grow 0.45s ease; }
+    .panel:first-child { margin-left: 0; clip-path: polygon(0 0, 100% 0, calc(100% - 72px) 100%, 0 100%); }
+    .panel:last-child { clip-path: polygon(72px 0, 100% 0, 100% 100%, 0 100%); }
+    .panel[data-buka] { flex-grow: 5.6; }
+    button svg { display: none; }
+    .panel:not([data-buka]) button { position: absolute; inset: 0; display: block; min-height: 0; padding: 0; }
+    .panel:not([data-buka]) .penuh { display: none; }
+    .panel:not([data-buka]) .pendek { display: block; position: absolute; left: 50%; top: 44px; margin-left: 4px; writing-mode: vertical-rl; transform: rotate(6.4deg); font-size: 25px; line-height: 1.2; white-space: nowrap; }
+    .panel:not([data-buka]):hover .pendek { text-decoration: underline; text-underline-offset: 6px; }
+    .kecil { position: absolute; left: 50%; bottom: 34px; width: 124px; height: auto; max-width: none; margin-left: -86px; }
+    .panel:first-child .kecil { margin-left: -40px; }
+    .panel[data-buka] { padding: 48px 0 0 112px; }
+    .panel[data-buka]:first-child { padding-left: max(5vw, calc((100vw - 1240px) / 2)); }
+    [data-buka] h3 { width: 430px; font-size: 31px; font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; }
+    [data-buka] button { display: block; min-height: 0; padding: 0; cursor: default; }
+    [data-buka] .isi { width: 430px; gap: 16px; padding: 16px 0 0; }
+    .baris { display: block; }
+    .isi ul { line-height: 1.95; }
+    .objek { position: absolute; right: 72px; bottom: 30px; width: 43%; max-width: 420px; }
+    .aman .objek { width: 45%; max-width: 440px; } .sewa .objek { width: 48%; max-width: 470px; }
+    .telko .objek { width: 38%; max-width: 340px; } .app .objek { width: 45%; max-width: 440px; }
+  }
+</style>

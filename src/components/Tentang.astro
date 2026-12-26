@@ -1,0 +1,23 @@
+---
+import foto from '../assets/umum/kantor-18-office-park.webp';
+---
+<section class="tentang" id="tentang">
+  <div class="teks">
+    <h2>Tentang PT Trimitra Mandiri Teknologi</h2>
+    <p>TMT adalah perusahaan solusi ICT yang berkantor di 18 Office Park, Jakarta Selatan. Kami menjadi mitra teknologi bagi instansi pemerintah dan perusahaan, dari pengadaan perangkat hingga pengembangan aplikasi.</p>
+    <p>Di tengah perkembangan teknologi digital, kami berkomitmen untuk terus bertumbuh dan berkontribusi secara maksimal bagi kemandirian mitra kami.</p>
+  </div>
+  <img src={foto.src} width={foto.width} height={foto.height} alt="Gedung 18 Office Park di Jl. TB Simatupang, Jakarta Selatan, lokasi kantor TMT" loading="lazy" />
+</section>
+
+<style>
+  .tentang { display: flex; flex-direction: column-reverse; background: var(--biru-tua); color: #fff; }
+  .teks { display: grid; align-content: center; gap: 16px; padding: 26px var(--tepi) 50px; }
+  p { color: #d5e3f1; }
+  img { width: 100%; height: clamp(270px, 50vw, 420px); object-fit: cover; object-position: 50% 88%; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 30px), 0 100%); }
+  @media (min-width: 900px) {
+    .tentang { display: grid; grid-template-columns: 1fr 1fr; }
+    .teks { gap: 20px; padding-block: clamp(80px, 9vw, 130px); padding-left: max(var(--tepi), calc((100vw - 1240px) / 2)); }
+    img { height: 100%; min-height: 540px; clip-path: polygon(24% 0, 100% 0, 100% 100%, 0 100%); }
+  }
+</style>

@@ -1,0 +1,21 @@
+---
+import { langkah } from '../data/konten';
+---
+<section class="bagian" id="cara-kerja">
+  <div class="lebar">
+    <h2>Dari obrolan pertama sampai sistem berjalan</h2>
+    <ol>{langkah.map((l, i) => <li><h3>{i + 1}. {l.judul}</h3><p>{l.isi}</p></li>)}</ol>
+  </div>
+</section>
+
+<style>
+  .bagian { background: var(--kuning); }
+  h2 { max-width: 20ch; margin-bottom: clamp(26px, 4.5vw, 60px); }
+  ol { display: grid; gap: 22px; border-left: 5px solid var(--tinta); padding-left: 20px; }
+  li p { margin-top: 6px; color: #2b3a4e; }
+  @media (min-width: 761px) {
+    ol { grid-template-columns: repeat(2, 1fr); gap: 34px 0; border-left: 0; padding-left: 0; }
+    li { border-top: 5px solid var(--tinta); padding: 24px 28px 0 0; }
+  }
+  @media (min-width: 1000px) { ol { grid-template-columns: repeat(4, 1fr); } }
+</style>

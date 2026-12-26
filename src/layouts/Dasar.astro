@@ -1,0 +1,73 @@
+---
+import '@fontsource/poppins/latin-600.css';
+import '@fontsource/poppins/latin-700.css';
+import '@fontsource-variable/instrument-sans/wght.css';
+import '../styles/global.css';
+import { perusahaan as p } from '../data/perusahaan';
+import { layanan } from '../data/layanan';
+import { faq } from '../data/konten';
+
+interface Props { judul?: string; deskripsi?: string; indeks?: boolean; beranda?: boolean }
+const { judul = p.judulSeo, deskripsi = p.deskripsiSeo, indeks = true, beranda = false } = Astro.props;
+const situs = Astro.site!.href;
+const kanonik = new URL(Astro.url.pathname, situs).href;
+const og = new URL('/og-tmt.jpg', situs).href;
+
+const dataTerstruktur = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'ProfessionalService',
+      '@id': `${situs}#organisasi`,
+      name: p.nama,
+      alternateName: p.singkatan,
+      url: situs,
+      logo: new URL('/logo-tmt.png', situs).href,
+      image: og,
+      description: p.deskripsiSeo,
+      telephone: [p.telepon.nomor, `+${p.whatsapp.nomor}`],
+      email: p.emailInfo,
+      address: { '@type': 'PostalAddress', streetAddress: p.alamat.jalan, addressLocality: p.alamat.kota, addressRegion: p.alamat.provinsi, addressCountry: 'ID' },
+      areaServed: { '@type': 'Country', name: 'Indonesia' },
+      hasOfferCatalog: {
+        '@type': 'OfferCatalog',
+        name: 'Layanan TMT',
+        itemListElement: layanan.map((l) => ({
+          '@type': 'Offer',
+          itemOffered: { '@type': 'Service', name: l.judul, description: `${l.ringkas} Meliputi: ${l.isi.join(', ')}.`, provider: { '@id': `${situs}#organisasi` } },
+        })),
+      },
+    },
+    { '@type': 'WebSite', '@id': `${situs}#situs`, url: situs, name: p.nama, inLanguage: 'id', publisher: { '@id': `${situs}#organisasi` } },
+    { '@type': 'FAQPage', '@id': `${situs}#faq`, mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.t, acceptedAnswer: { '@type': 'Answer', text: f.j } })) },
+  ],
+};
+---
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <title>{judul}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={deskripsi} />
+    <meta name="robots" content={indeks ? 'index, follow, max-image-preview:large' : 'noindex'} />
+    <meta name="theme-color" content="#004d90" />
+    {indeks && <link rel="canonical" href={kanonik} />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/logo-tmt.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="id_ID" />
+    <meta property="og:site_name" content={p.nama} />
+    <meta property="og:title" content={judul} />
+    <meta property="og:description" content={deskripsi} />
+    <meta property="og:url" content={kanonik} />
+    <meta property="og:image" content={og} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    {beranda && <script is:inline type="application/ld+json" set:html={JSON.stringify(dataTerstruktur).replace(/</g, '\\u003c')} />}
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
