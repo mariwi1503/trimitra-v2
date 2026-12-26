@@ -13,9 +13,10 @@
   --tepi: max(5vw, 20px);
   --jarak: clamp(52px, 8vw, 116px);
   --bar-hp: 71px;
+  --bar-atas: 64px;
 }
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html { scroll-behavior: smooth; scroll-padding-top: var(--bar-atas); -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: #fff; color: var(--tinta); font: 16.5px/1.6 var(--isi); overflow-x: clip; }
 h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
 h1, h2, h3 { font-family: var(--judul); text-wrap: balance; }
@@ -49,7 +50,7 @@ summary::-webkit-details-marker { display: none; }
 
 @media (max-width: 639px) { .tombol { width: 100%; } }
 @media (max-width: 760px) { body { padding-bottom: var(--bar-hp); } }
-@media (min-width: 900px) { .kepala.dua { grid-template-columns: 1.1fr 1fr; align-items: end; } }
+@media (min-width: 900px) { :root { --bar-atas: 72px; } .kepala.dua { grid-template-columns: 1.1fr 1fr; align-items: end; } }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }

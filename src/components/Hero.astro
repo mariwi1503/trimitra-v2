@@ -6,15 +6,17 @@ import { menu, tautanWa } from '../data/perusahaan';
 ---
 <div class="hero" id="atas" data-hero>
   <header>
-    <a class="logo" href="/#atas" aria-label="Beranda TMT"><Logo /></a>
-    <nav class="menu-lebar" aria-label="Navigasi utama">
-      {menu.map((m) => <a href={m.href}>{m.label}</a>)}
-      <a class="tombol" href="/#kontak">Minta penawaran</a>
-    </nav>
-    <details class="menu-hp">
-      <summary>Menu<svg aria-hidden="true" width="22" height="16" viewBox="0 0 22 16"><path d="M0 2h22M0 8h22M0 14h22" stroke="currentColor" stroke-width="2.5"></path></svg></summary>
-      <nav aria-label="Navigasi HP">{[...menu, { label: 'Kontak', href: '/#kontak' }].map((m) => <a href={m.href}>{m.label}</a>)}</nav>
-    </details>
+    <div class="bar" data-bar>
+      <a class="logo" href="/#atas" aria-label="Beranda TMT"><Logo /></a>
+      <nav class="menu-lebar" aria-label="Navigasi utama">
+        {menu.map((m) => <a href={m.href}>{m.label}</a>)}
+        <a class="tombol" href="/#kontak">Minta penawaran</a>
+      </nav>
+      <details class="menu-hp">
+        <summary>Menu<svg aria-hidden="true" width="22" height="16" viewBox="0 0 22 16"><path d="M0 2h22M0 8h22M0 14h22" stroke="currentColor" stroke-width="2.5"></path></svg></summary>
+        <nav aria-label="Navigasi HP">{[...menu, { label: 'Kontak', href: '/#kontak' }].map((m) => <a href={m.href}>{m.label}</a>)}</nav>
+      </details>
+    </div>
   </header>
 
   <div class="isi">
@@ -50,6 +52,12 @@ import { menu, tautanWa } from '../data/perusahaan';
   const nanti = () => ('requestIdleCallback' in window ? requestIdleCallback(hidupkan, { timeout: 2000 }) : setTimeout(hidupkan, 300));
   if (!hemat) document.readyState === 'complete' ? nanti() : addEventListener('load', nanti, { once: true });
 
+  // Begitu halaman digulir, kepala berubah menjadi bar ringkas yang menempel di atas layar.
+  const bar = hero.querySelector<HTMLElement>('[data-bar]')!;
+  const tempel = () => bar.classList.toggle('padat', scrollY > 8);
+  addEventListener('scroll', tempel, { passive: true });
+  tempel();
+
   const menuHp = hero.querySelector<HTMLDetailsElement>('.menu-hp')!;
   document.addEventListener('click', (e) => {
     const t = e.target as Element;
@@ -61,7 +69,9 @@ import { menu, tautanWa } from '../data/perusahaan';
   .hero { position: relative; overflow: hidden; color: #fff; background: radial-gradient(95% 48% at 50% 74%, #1273c4 0%, #00559f 55%, #003c74 100%); }
   .hero::before { content: ''; position: absolute; left: 0; top: 0; width: clamp(236px, 46vw, 640px); height: clamp(128px, 17.5vw, 243px); background: linear-gradient(to bottom right, #fff 43%, var(--hijau) 43.1%); clip-path: polygon(0 0, 100% 0, 0 100%); }
   .hero::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: clamp(30px, 7vw, 100px); background: #fff; clip-path: polygon(0 100%, 100% 0, 100% 100%); pointer-events: none; }
-  header { position: relative; z-index: 3; display: flex; justify-content: space-between; align-items: flex-start; padding: 16px var(--tepi) 0; min-height: clamp(118px, 14vw, 196px); }
+  /* header menjaga ruang di hero, sehingga isi halaman tidak bergeser saat .bar menempel. */
+  header { position: relative; z-index: 10; min-height: clamp(118px, 14vw, 196px); }
+  .bar { position: absolute; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: flex-start; padding: 16px var(--tepi) 0; }
   .logo { width: clamp(72px, 9.4vw, 136px); padding-top: clamp(0px, 1vw, 14px); }
   .menu-lebar { display: none; gap: clamp(18px, 2.2vw, 32px); align-items: center; font-weight: 500; }
   .menu-lebar a:not(.tombol) { min-height: 48px; display: inline-flex; align-items: center; text-decoration: none; }
@@ -72,6 +82,13 @@ import { menu, tautanWa } from '../data/perusahaan';
   .menu-hp nav { position: absolute; right: 0; top: 48px; width: 220px; padding: 6px 20px; background: #fff; box-shadow: 0 16px 36px rgb(0 26 54 / 0.4); }
   .menu-hp nav a { display: flex; align-items: center; min-height: 50px; color: var(--tinta); font-weight: 600; text-decoration: none; }
   .menu-hp nav a + a { border-top: 1px solid var(--garis); }
+
+  .bar.padat { --alas: calc(var(--tepi) + 72px + 38px); position: fixed; align-items: center; height: var(--bar-atas); padding-top: 0; background: var(--biru); box-shadow: 0 4px 16px rgb(0 26 54 / 0.3); }
+  .padat::before, .padat::after { content: ''; position: absolute; z-index: -1; left: 0; top: 0; bottom: 0; width: var(--alas); background: #fff; clip-path: polygon(0 0, 100% 0, calc(100% - 24px) 100%, 0 100%); }
+  .padat::before { width: calc(var(--alas) + 10px); background: var(--hijau); }
+  .padat .logo { width: 72px; padding: 6px 0; }
+  .padat .menu-hp summary { margin-top: 0; }
+  .padat .menu-hp nav { top: calc(24px + var(--bar-atas) / 2); max-height: calc(100dvh - var(--bar-atas)); overflow-y: auto; }
 
   .isi { position: relative; padding: 8px var(--tepi) 0; }
   .teks { position: relative; z-index: 2; max-width: 620px; }

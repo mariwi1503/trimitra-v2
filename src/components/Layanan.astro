@@ -43,7 +43,8 @@ const tombol: Record<string, string> = { sewa: 'gelap', rawat: 'biru' };
     if (p.hasAttribute('data-buka')) { if (!lebar.matches) buka(null); return; }
     buka(p);
     // Di HP, panel di atasnya baru saja menutup: jaga judul yang diketuk tetap terlihat.
-    if (!lebar.matches && p.getBoundingClientRect().top < 0) p.scrollIntoView({ block: 'start' });
+    const barAtas = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    if (!lebar.matches && p.getBoundingClientRect().top < barAtas) p.scrollIntoView({ block: 'start' });
   }));
   lebar.addEventListener('change', () => { if (lebar.matches && !panel.some((p) => p.hasAttribute('data-buka'))) buka(panel[0]); });
 </script>
