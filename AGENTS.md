@@ -40,7 +40,7 @@ public/         favicon, gambar pratinjau, robots.txt, .htaccess
 
 Judul memakai Poppins 600/700, isi memakai Instrument Sans. Keduanya disimpan lokal lewat Fontsource.
 
-Titik ubah tata letak: **761px** (tablet, bar bawah HP hilang), **900px** (dua kolom, menu lengkap), **1000px** (layanan menjadi panel miring).
+Titik ubah tata letak: **761px** (tablet), **900px** (dua kolom, menu lengkap), **1000px** (layanan menjadi panel miring).
 
 ## Hal yang mudah rusak
 
