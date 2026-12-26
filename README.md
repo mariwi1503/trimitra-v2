@@ -20,7 +20,7 @@ npm run preview   # melihat hasil build
 | Nomor, email, alamat, judul dan deskripsi SEO | `src/data/perusahaan.ts` |
 | Enam layanan | `src/data/layanan.ts` |
 | Masalah, cara kerja, FAQ, pelanggan, merek | `src/data/konten.ts` |
-| Percakapan robot | `src/data/robot.ts` |
+| Percakapan robot, dan saklar tampil/tidak (`robotAktif`) | `src/data/robot.ts` |
 | Warna, font, jarak | `src/styles/global.css` |
 
 Menambah logo: simpan `.webp` di `src/assets/pelanggan` atau `src/assets/merek`, lalu tambahkan namanya di `konten.ts`.

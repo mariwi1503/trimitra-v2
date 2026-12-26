@@ -6,6 +6,9 @@
 import { layanan } from './layanan';
 import { perusahaan as p } from './perusahaan';
 
+/** Saklar robot. Ubah ke `true` untuk menampilkannya lagi. */
+export const robotAktif: boolean = false;
+
 export interface Topik { tanya: string; jawab: string; isi?: string[]; topik?: string; lanjut: string[] }
 
 export const salam = 'Halo! Saya robot TMT. Mau tanya apa?';

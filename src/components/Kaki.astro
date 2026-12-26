@@ -1,7 +1,8 @@
 ---
 import { perusahaan as p, menu } from '../data/perusahaan';
+import { robotAktif } from '../data/robot';
 ---
-<footer>
+<footer class:list={{ 'ada-robot': robotAktif }}>
   <div class="lebar">
     <div><b>{p.nama}</b><br />Solusi ICT, {p.alamat.kota}</div>
     <nav aria-label="Navigasi bawah">{[...menu, { label: 'Kontak', href: '/#kontak' }].map((m) => <a href={m.href}>{m.label}</a>)}</nav>
@@ -9,11 +10,12 @@ import { perusahaan as p, menu } from '../data/perusahaan';
 </footer>
 
 <style>
+  footer { background: var(--biru-tua); color: #d5e3f1; padding: 30px var(--tepi); }
   /* Ruang di kanan untuk robot, supaya tautan tidak tertutup. */
-  footer { background: var(--biru-tua); color: #d5e3f1; padding: 30px 116px 30px var(--tepi); }
+  .ada-robot { padding-right: 116px; }
   .lebar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 36px; }
   nav { display: flex; flex-wrap: wrap; gap: 0 22px; }
   nav a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
   nav a:hover { text-decoration: underline; text-underline-offset: 5px; }
-  @media (min-width: 761px) { footer { padding-right: max(var(--tepi), 190px); } }
+  @media (min-width: 761px) { .ada-robot { padding-right: max(var(--tepi), 190px); } }
 </style>

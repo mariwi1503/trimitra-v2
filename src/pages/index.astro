@@ -11,6 +11,7 @@ import Faq from '../components/Faq.astro';
 import Kontak from '../components/Kontak.astro';
 import Kaki from '../components/Kaki.astro';
 import Robot from '../components/Robot.astro';
+import { robotAktif } from '../data/robot';
 ---
 <Dasar beranda>
   <a class="lompat" href="#layanan">Langsung ke layanan</a>
@@ -26,5 +27,5 @@ import Robot from '../components/Robot.astro';
     <Kontak />
   </main>
   <Kaki />
-  <Robot />
+  {robotAktif && <Robot />}
 </Dasar>
